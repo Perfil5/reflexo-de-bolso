@@ -1,0 +1,20 @@
+name: Publicar Beta 1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publicar-beta1.yml']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparar e verificar APK
+        run: |
+          cat .release/beta1-*.b64 | base64 -d > Reflexo_de_Bolso_beta1.apk
+          echo 'f917796ebdcfbd4f43d6e379e486fbcb6ee40f16973a6b4edefb5734bdb5aaae  Reflexo_de_Bolso_beta1.apk' | sha256sum --check
+      - name: Publicar pré-lançamento
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create beta-1 Reflexo_de_Bolso_beta1.apk --target "$GITHUB_SHA" --title 'Beta 1' --prerelease --notes 'Primeira versão beta do Reflexo de Bolso, com ícone novo. Jogo offline para Android 8 ou superior, sem permissões declaradas. APK assinado com a mesma chave de teste da versão anterior.'
